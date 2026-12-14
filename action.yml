@@ -168,7 +168,9 @@ runs:
         set -euo pipefail
         case "${RUNNER_OS}" in
           Linux) tar -xzf "$RUNNER_TEMP/release-archive" -C "$RUNNER_TEMP" && chmod +x "$RUNNER_TEMP/livekit-server" ;;
-          Windows) unzip -o "$RUNNER_TEMP/release-archive" -d "$RUNNER_TEMP" ;;
+          # unzip is not on every Windows runner image. Use the bsdtar that ships with Windows,
+          # by full path: the plain `tar` in Git Bash is GNU tar, which cannot read zip files.
+          Windows) "$SYSTEMROOT/System32/tar.exe" -xf "$RUNNER_TEMP/release-archive" -C "$RUNNER_TEMP" ;;
         esac
 
     - name: Install yq (Windows)
